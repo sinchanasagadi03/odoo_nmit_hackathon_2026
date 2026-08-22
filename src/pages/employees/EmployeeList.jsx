@@ -1,8 +1,45 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
 
+function NewEmployeeForm({ onCreate }) {
+  const [name, setName] = useState('')
+  const [role, setRole] = useState('Engineer')
+  const [email, setEmail] = useState('')
+  const [department, setDepartment] = useState('')
+
+  async function submit(e) {
+    e.preventDefault()
+    const payload = { name, role, email, department }
+    try {
+      const created = await api.createEmployee(payload)
+      onCreate(created)
+      setName('')
+      setEmail('')
+      setDepartment('')
+    } catch (err) {
+      alert('Create failed: ' + err.message)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="new-employee-form">
+      <h3>Add employee</h3>
+      <input placeholder="Name" value={name} onChange={e => setName(e.target.value)} />
+      <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
+      <input placeholder="Department" value={department} onChange={e => setDepartment(e.target.value)} />
+      <select value={role} onChange={e => setRole(e.target.value)}>
+        <option>Engineer</option>
+        <option>Designer</option>
+        <option>HR</option>
+      </select>
+      <button type="submit">Create</button>
+    </form>
+  )
+}
+
 export default function EmployeeList() {
+  const navigate = useNavigate()
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -21,9 +58,15 @@ export default function EmployeeList() {
   if (loading) return <div className="page">Loading employees...</div>
   if (error) return <div className="page">Error: {error}</div>
 
+  const userJson = localStorage.getItem('user')
+  const user = userJson ? JSON.parse(userJson) : null
+
   return (
     <div className="page employees-page">
       <h2>Employees</h2>
+      {user && user.role === 'admin' && (
+        <NewEmployeeForm onCreate={e => setEmployees(prev => [e, ...prev])} />
+      )}
       <ul>
         {employees.map(e => (
           <li key={e.id}>

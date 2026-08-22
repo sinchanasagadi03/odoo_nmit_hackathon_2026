@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "serve:api": "json-server --watch db.json --port 4000",
+    "serve:api": "node server.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

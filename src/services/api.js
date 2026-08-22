@@ -17,13 +17,24 @@ export function getEmployee(id) {
   return request(`/employees/${id}`)
 }
 
-export function loginUser(email, password) {
-  const q = `?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
-  return request(`/users${q}`)
+export function authLogin(email, password) {
+  return request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
 }
 
-export function registerUser(payload) {
-  return request('/users', { method: 'POST', body: JSON.stringify(payload) })
+export function authRegister(payload) {
+  return request('/auth/register', { method: 'POST', body: JSON.stringify(payload) })
 }
 
-export default { listEmployees, getEmployee, loginUser, registerUser }
+export function createEmployee(payload) {
+  return request('/employees', { method: 'POST', body: JSON.stringify(payload) })
+}
+
+export function updateEmployee(id, payload) {
+  return request(`/employees/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
+}
+
+export function deleteEmployee(id) {
+  return request(`/employees/${id}`, { method: 'DELETE' })
+}
+
+export default { listEmployees, getEmployee, authLogin, authRegister, createEmployee, updateEmployee, deleteEmployee }

@@ -24,9 +24,10 @@ export default function Register() {
         setLoading(false)
         return
       }
-      const user = await api.registerUser({ name, email, password, role })
+      const res = await api.authRegister({ name, email, password, role })
+      const { user, token } = res
       localStorage.setItem('user', JSON.stringify(user))
-      localStorage.setItem('token', `user-${user.id}`)
+      localStorage.setItem('token', token)
       navigate('/dashboard')
     } catch (err) {
       setError(err.message)

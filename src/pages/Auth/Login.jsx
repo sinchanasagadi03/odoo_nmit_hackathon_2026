@@ -14,14 +14,10 @@ export default function Login() {
     setLoading(true)
     setError(null)
     try {
-      const users = await api.loginUser(email, password)
-      if (!users || users.length === 0) {
-        setError('Invalid credentials')
-        return
-      }
-      const user = users[0]
+      const res = await api.authLogin(email, password)
+      const { user, token } = res
       localStorage.setItem('user', JSON.stringify(user))
-      localStorage.setItem('token', `user-${user.id}`)
+      localStorage.setItem('token', token)
       navigate('/dashboard')
     } catch (err) {
       setError(err.message)
