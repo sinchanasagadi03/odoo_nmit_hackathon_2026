@@ -13,6 +13,25 @@
       "role": "Designer",
       "email": "bob@example.com",
       "department": "Design"
+    },
+    {
+      "id": 3,
+      "name": "Ayush",
+      "role": "Engineer",
+      "email": "ayush.bhowmick27@gmail.com",
+      "department": "ISE"
+    },
+    {
+      "id": "8673",
+      "name": "Test Emp",
+      "email": "test.emp@example.com",
+      "role": "Employee"
+    },
+    {
+      "id": "2711",
+      "name": "Test Emp",
+      "email": "test.emp2@example.com",
+      "role": "Employee"
     }
   ],
   "attendance": [],
@@ -39,7 +58,31 @@
       "email": "ayush.bhowmick27@gmail.com",
       "password": "Ayush@123",
       "role": "employee",
-      "id": "zehKmu12MKM"
+      "id": "zehKmu12MKM",
+      "employeeId": "1731"
+    },
+    {
+      "id": null,
+      "name": "Vaibhav",
+      "email": "vaibhavgsalunke7@gmail.com",
+      "password": "Vaibhav@123",
+      "role": "admin"
+    },
+    {
+      "id": null,
+      "name": "Test Emp",
+      "email": "test.emp@example.com",
+      "password": "test123",
+      "role": "employee",
+      "employeeId": "8673"
+    },
+    {
+      "id": null,
+      "name": "Test Emp",
+      "email": "test.emp2@example.com",
+      "password": "test123",
+      "role": "employee",
+      "employeeId": "2711"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
