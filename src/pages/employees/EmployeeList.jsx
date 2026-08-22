@@ -1,12 +1,17 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
+import Modal from '../../components/Modal'
+import { useState } from 'react'
 
 function NewEmployeeForm({ onCreate }) {
   const [name, setName] = useState('')
   const [role, setRole] = useState('Engineer')
   const [email, setEmail] = useState('')
   const [department, setDepartment] = useState('')
+
+  const [errOpen, setErrOpen] = useState(false)
+  const [errMsg, setErrMsg] = useState('')
 
   async function submit(e) {
     e.preventDefault()
@@ -18,7 +23,8 @@ function NewEmployeeForm({ onCreate }) {
       setEmail('')
       setDepartment('')
     } catch (err) {
-      alert('Create failed: ' + err.message)
+      setErrMsg('Create failed: ' + err.message)
+      setErrOpen(true)
     }
   }
 
@@ -74,6 +80,9 @@ export default function EmployeeList() {
           </li>
         ))}
       </ul>
+      <Modal open={errOpen} title="Error" onConfirm={() => setErrOpen(false)} confirmText="Close">
+        {errMsg}
+      </Modal>
     </div>
   )
 }

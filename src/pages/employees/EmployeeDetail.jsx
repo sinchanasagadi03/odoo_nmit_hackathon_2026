@@ -1,6 +1,7 @@
 import { useParams, Navigate, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
+import Modal from '../../components/Modal'
 
 export default function EmployeeDetail() {
   const { id } = useParams()
@@ -36,13 +37,20 @@ export default function EmployeeDetail() {
     if (employee) setForm({ name: employee.name, role: employee.role, email: employee.email, department: employee.department })
   }, [employee])
 
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [errorOpen, setErrorOpen] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  function openDelete() { setConfirmOpen(true) }
+
   async function handleDelete() {
-    if (!confirm('Delete this employee?')) return
+    setConfirmOpen(false)
     try {
       await api.deleteEmployee(id)
       navigate('/employees')
     } catch (err) {
-      alert('Delete failed: ' + err.message)
+      setErrorMsg('Delete failed: ' + err.message)
+      setErrorOpen(true)
     }
   }
 
@@ -53,7 +61,8 @@ export default function EmployeeDetail() {
       setEmployee(updated)
       setEditMode(false)
     } catch (err) {
-      alert('Update failed: ' + err.message)
+      setErrorMsg('Update failed: ' + err.message)
+      setErrorOpen(true)
     }
   }
 
@@ -68,7 +77,7 @@ export default function EmployeeDetail() {
           {isAdmin && (
             <div className="admin-actions">
               <button onClick={() => setEditMode(true)}>Edit employee</button>
-              <button onClick={handleDelete}>Delete employee</button>
+              <button onClick={openDelete}>Delete employee</button>
             </div>
           )}
         </>
@@ -87,5 +96,18 @@ export default function EmployeeDetail() {
         </form>
       )}
     </div>
+  )
+  
+  return (
+    <>
+      {/* Render the UI above by returning inside component - keep modal elements here */}
+      {/* Confirm modal */}
+      <Modal open={confirmOpen} title="Confirm delete" onConfirm={handleDelete} onCancel={() => setConfirmOpen(false)} confirmText="Delete" cancelText="Cancel">
+        Are you sure you want to delete this employee?
+      </Modal>
+      <Modal open={errorOpen} title="Error" onConfirm={() => setErrorOpen(false)} confirmText="Close">
+        {errorMsg}
+      </Modal>
+    </>
   )
 }

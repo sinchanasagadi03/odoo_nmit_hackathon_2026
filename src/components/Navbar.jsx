@@ -14,7 +14,10 @@ export default function Navbar() {
   return (
     <nav className="app-navbar">
       <div className="nav-left">
-        <Link to="/dashboard">HRMS</Link>
+        <Link to="/dashboard" className="brand">
+          <img src="/logo.svg" alt="HRMS" style={{height:28,marginRight:10}} />
+          HRMS
+        </Link>
       </div>
       <div className="nav-right">
         {user ? (
