@@ -35,8 +35,8 @@ export default function Navbar() {
           </>
         ) : (
           <>
-            <Link to="/login">Login</Link>
-            <Link to="/register">Register</Link>
+            <Link to="/login" className="auth-link login">Login</Link>
+            <Link to="/register" className="auth-link register">Register</Link>
           </>
         )}
       </div>
