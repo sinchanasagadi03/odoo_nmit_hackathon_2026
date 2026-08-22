@@ -38,6 +38,12 @@
       "name": "New User",
       "email": "new.user@example.com",
       "role": "employee"
+    },
+    {
+      "id": "6492",
+      "name": "Region Emp",
+      "email": "region.emp@example.com",
+      "role": "employee"
     }
   ],
   "attendance": [],
@@ -97,7 +103,25 @@
       "password": "pwd123",
       "role": "employee",
       "employeeId": 1954
+    },
+    {
+      "id": 4,
+      "name": "Region Emp",
+      "email": "region.emp@example.com",
+      "password": "reg1234",
+      "role": "employee",
+      "employeeId": "6492"
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json"
+  "$schema": "./node_modules/json-server/schema.json",
+  "notifications": [
+    {
+      "id": 1,
+      "adminId": 1,
+      "employeeId": "6492",
+      "message": "New employee Region Emp assigned to you",
+      "read": false,
+      "createdAt": "2026-08-22T09:10:07.184Z"
+    }
+  ]
 }
