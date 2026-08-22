@@ -26,6 +26,7 @@ export default function Dashboard() {
   const [toApprove, setToApprove] = useState(null)
 
   const [quickSalary, setQuickSalary] = useState({ employeeId: '', amount: '' })
+  const [successMsg, setSuccessMsg] = useState('')
 
   async function loadAll() {
     if (!user || user.role !== 'admin') return
@@ -77,6 +78,8 @@ export default function Dashboard() {
       const updated = await api.updateLeave(toApprove.id, { status: 'approved' })
       setPendingList(prev => prev.map(p => p.id === updated.id ? updated : p))
       setPendingLeaves(prev => Math.max(0, prev - 1))
+      setSuccessMsg('Leave approved')
+      setTimeout(()=>setSuccessMsg(''),3000)
     } catch (err) { console.error(err) }
     setApproveModalOpen(false)
     setToApprove(null)
@@ -88,6 +91,8 @@ export default function Dashboard() {
       await api.createSalary({ employeeId: quickSalary.employeeId, amount: quickSalary.amount, month: new Date().getMonth()+1, year: new Date().getFullYear() })
       setQuickSalary({ employeeId: '', amount: '' })
       await loadAll()
+      setSuccessMsg('Salary added')
+      setTimeout(()=>setSuccessMsg(''),3000)
     } catch (err) { console.error(err) }
   }
 
@@ -112,6 +117,7 @@ export default function Dashboard() {
       {user.role === 'admin' ? (
         <>
           <p>Welcome back, {user.name} (Admin).</p>
+          {successMsg && <div className="toast-success">{successMsg}</div>}
           <div className="dashboard-cards">
             <a className="card" href="/employees">
               <div className="card-title">Employees</div>

@@ -76,6 +76,17 @@ h2{margin:0 0 12px 0;font-weight:700}
 .card button{background:linear-gradient(90deg,var(--bright-1),var(--bright-2));color:#08101a;border:none;padding:6px 8px;border-radius:8px;font-weight:700}
 .card input{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px;border-radius:6px;color:inherit}
 
+/* Page top bright header */
+.page .page-top{background:linear-gradient(90deg, rgba(255,122,24,0.12), rgba(124,58,237,0.06));padding:12px;border-radius:8px;margin:-22px -22px 12px -22px}
+.page .page-top h2{margin:0;color:var(--bright-1)}
+
+/* Toast success */
+.toast-success{background:linear-gradient(90deg,var(--bright-1),var(--bright-2));color:#08101a;padding:8px 12px;border-radius:8px;font-weight:700;margin-bottom:10px;display:inline-block}
+
+/* Simple tooltip using data-tooltip attribute */
+[data-tooltip]{position:relative}
+[data-tooltip]:hover::after{content:attr(data-tooltip);position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:rgba(2,6,23,0.95);color:#fff;padding:6px 8px;border-radius:6px;font-size:12px;white-space:nowrap}
+
 /* Forms */
 form{display:flex;flex-direction:column;gap:10px}
 label{font-size:13px;color:var(--muted);display:flex;flex-direction:column}

@@ -6,6 +6,7 @@ export default function Attendance() {
   const user = userJson ? JSON.parse(userJson) : null
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
+  const [successMsg, setSuccessMsg] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -19,15 +20,18 @@ export default function Attendance() {
       const payload = { employeeId: user.employeeId || user.id, date: new Date().toISOString().split('T')[0], status: 'present' }
       const created = await api.createAttendance(payload)
       setRecords(prev => [created, ...prev])
+      setSuccessMsg('Marked present for today')
+      setTimeout(()=>setSuccessMsg(''),3000)
     } catch (err) { console.error(err) }
   }
 
   return (
     <div className="page attendance-page">
-      <h2>Attendance Management</h2>
+      <div className="page-top"><h2>Attendance Management</h2></div>
+      {successMsg && <div className="toast-success">{successMsg}</div>}
       {user ? (
         <>
-          <button onClick={markToday}>Mark Today Present</button>
+          <button data-tooltip="Mark yourself present for today" onClick={markToday}>Mark Today Present</button>
           {loading ? <p>Loading...</p> : (
             <ul>
               {records.map(r => <li key={r.id}>{r.date} — {r.status}</li>)}

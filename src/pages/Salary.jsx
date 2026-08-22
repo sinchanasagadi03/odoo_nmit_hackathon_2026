@@ -10,6 +10,7 @@ export default function Salary() {
   const [month, setMonth] = useState('')
   const [year, setYear] = useState('')
   const [empId, setEmpId] = useState('')
+  const [successMsg, setSuccessMsg] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -25,12 +26,15 @@ export default function Salary() {
       const created = await api.createSalary(payload)
       setSalaries(prev => [created, ...prev])
       setAmount(''); setMonth(''); setYear(''); setEmpId('')
+      setSuccessMsg('Salary added')
+      setTimeout(()=>setSuccessMsg(''),3000)
     } catch (err) { console.error(err) }
   }
 
   return (
     <div className="page salary-page">
-      <h2>Salary Management</h2>
+      <div className="page-top"><h2>Salary Management</h2></div>
+      {successMsg && <div className="toast-success">{successMsg}</div>}
       {user ? (
         <>
           {user.role === 'admin' && (
@@ -39,7 +43,7 @@ export default function Salary() {
               <input placeholder="Amount" value={amount} onChange={e=>setAmount(e.target.value)} />
               <input placeholder="Month" value={month} onChange={e=>setMonth(e.target.value)} />
               <input placeholder="Year" value={year} onChange={e=>setYear(e.target.value)} />
-              <button type="submit">Add Salary</button>
+              <button type="submit" data-tooltip="Quick add salary">Add Salary</button>
             </form>
           )}
           {loading ? <p>Loading...</p> : (

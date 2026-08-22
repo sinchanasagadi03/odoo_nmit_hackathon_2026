@@ -9,6 +9,7 @@ export default function Leave() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [reason, setReason] = useState('')
+  const [successMsg, setSuccessMsg] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -24,6 +25,8 @@ export default function Leave() {
       const created = await api.createLeave(payload)
       setLeaves(prev => [created, ...prev])
       setFrom(''); setTo(''); setReason('')
+      setSuccessMsg('Leave requested')
+      setTimeout(()=>setSuccessMsg(''),3000)
     } catch (err) { console.error(err) }
   }
 
@@ -31,19 +34,22 @@ export default function Leave() {
     try {
       const updated = await api.updateLeave(id, { status: action })
       setLeaves(prev => prev.map(l => l.id === updated.id ? updated : l))
+      setSuccessMsg(`Leave ${action}`)
+      setTimeout(()=>setSuccessMsg(''),3000)
     } catch (err) { console.error(err) }
   }
 
   return (
     <div className="page leave-page">
-      <h2>Leave Management</h2>
+      <div className="page-top"><h2>Leave Management</h2></div>
+      {successMsg && <div className="toast-success">{successMsg}</div>}
       {user ? (
         <>
           <form onSubmit={requestLeave} style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
             <input placeholder="From" value={from} onChange={e=>setFrom(e.target.value)} />
             <input placeholder="To" value={to} onChange={e=>setTo(e.target.value)} />
             <input placeholder="Reason" value={reason} onChange={e=>setReason(e.target.value)} />
-            <button type="submit">Request Leave</button>
+            <button type="submit" data-tooltip="Request leave for yourself">Request Leave</button>
           </form>
           {loading ? <p>Loading...</p> : (
             <ul>
@@ -51,8 +57,8 @@ export default function Leave() {
                 <li key={l.id}>{l.employeeId} — {l.from} to {l.to} — {l.status}
                   {user.role === 'admin' && (
                     <span style={{marginLeft:8}}>
-                      <button onClick={()=>reviewLeave(l.id,'approved')}>Approve</button>
-                      <button onClick={()=>reviewLeave(l.id,'denied')}>Deny</button>
+                      <button onClick={()=>reviewLeave(l.id,'approved')} data-tooltip="Approve this request">Approve</button>
+                      <button onClick={()=>reviewLeave(l.id,'denied')} data-tooltip="Deny this request">Deny</button>
                     </span>
                   )}
                 </li>
