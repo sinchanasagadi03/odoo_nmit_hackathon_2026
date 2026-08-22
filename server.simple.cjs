@@ -48,9 +48,14 @@ const server = http.createServer(async (req, res) => {
     // Auth login
     if (req.method === 'POST' && url.pathname === '/auth/login') {
       const body = await parseBody(req)
-      const { email, password } = body
-      if (!email || !password) return sendJSON(res, 400, { error: 'Email and password required' })
-      const user = (db.users || []).find(u => u.email === email && u.password === password)
+      const { email, password, employeeId } = body
+      if ((!email && !employeeId) || !password) return sendJSON(res, 400, { error: 'Email/EmployeeId and password required' })
+      let user = null
+      if (employeeId) {
+        user = (db.users || []).find(u => String(u.employeeId) === String(employeeId) && u.password === password)
+      } else {
+        user = (db.users || []).find(u => u.email === email && u.password === password)
+      }
       if (!user) return sendJSON(res, 401, { error: 'Invalid credentials' })
       return sendJSON(res, 200, { user, token: `user-${user.id}` })
     }
@@ -64,7 +69,24 @@ const server = http.createServer(async (req, res) => {
       if (db.users.find(u => u.email === email)) return sendJSON(res, 409, { error: 'User exists' })
       const id = (db.users.reduce((max, u) => Math.max(max, u.id || 0), 0) + 1)
       const newUser = { id, name, email, password, role: role || 'employee' }
-      if (employeeId) newUser.employeeId = employeeId
+      // For employee role, generate a permanent 4-digit employeeId if not provided
+      if ((role || 'employee') === 'employee') {
+        db.employees = db.employees || []
+        db.users = db.users || []
+        // generate unique 4-digit id
+        function gen4() { return String(Math.floor(1000 + Math.random() * 9000)) }
+        let attempt = 0
+        let eid = employeeId || gen4()
+        while ((db.users.find(u => String(u.employeeId) === String(eid)) || db.employees.find(e => String(e.id) === String(eid))) && attempt < 100) {
+          eid = gen4(); attempt++
+        }
+        newUser.employeeId = eid
+        // also create an employee record for this user
+        const empRec = { id: newUser.employeeId, name: newUser.name, email: newUser.email, role: newUser.role }
+        db.employees.push(empRec)
+      } else {
+        if (employeeId) newUser.employeeId = employeeId
+      }
       db.users.push(newUser)
       saveDb(db)
       return sendJSON(res, 201, { user: newUser, token: `user-${newUser.id}` })

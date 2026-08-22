@@ -20,8 +20,12 @@ export function getEmployee(id) {
   return request(`/employees/${id}`)
 }
 
-export function authLogin(email, password) {
-  return request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+export function authLogin(a, b) {
+  // support authLogin(email,password) or authLogin({ email, password }) or authLogin({ employeeId, password })
+  let body
+  if (typeof a === 'object') body = a
+  else body = { email: a, password: b }
+  return request('/auth/login', { method: 'POST', body: JSON.stringify(body) })
 }
 
 export function authRegister(payload) {

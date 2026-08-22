@@ -5,6 +5,7 @@ import Modal from '../../components/Modal'
 
 export default function Login() {
   const [email, setEmail] = useState('')
+  const [employeeId, setEmployeeId] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -19,7 +20,8 @@ export default function Login() {
     setLoading(true)
     setError(null)
     try {
-      const res = await api.authLogin(email, password)
+      const payload = employeeId ? { employeeId, password } : { email, password }
+      const res = await api.authLogin(payload)
       const { user, token } = res
       localStorage.setItem('user', JSON.stringify(user))
       localStorage.setItem('token', token)
@@ -58,8 +60,12 @@ export default function Login() {
       <h2>Login</h2>
       <form onSubmit={handleSubmit}>
         <label>
-          Email
+          Email (or leave blank to use Employee ID)
           <input value={email} onChange={e => setEmail(e.target.value)} />
+        </label>
+        <label>
+          Employee ID
+          <input value={employeeId} onChange={e => setEmployeeId(e.target.value)} placeholder="e.g. 1023" />
         </label>
         <label>
           Password
