@@ -1,14 +1,14 @@
 {
   "employees": [
     {
-      "id": "1",
+      "id": 1,
       "name": "Alice Johnson",
       "role": "Engineer",
       "email": "alice@example.com",
       "department": "R&D"
     },
     {
-      "id": "2",
+      "id": 2,
       "name": "Bob Smith",
       "role": "Designer",
       "email": "bob@example.com",
@@ -22,16 +22,22 @@
       "department": "ISE"
     },
     {
-      "id": "8673",
+      "id": 8673,
       "name": "Test Emp",
       "email": "test.emp@example.com",
       "role": "Employee"
     },
     {
-      "id": "2711",
+      "id": 2711,
       "name": "Test Emp",
       "email": "test.emp2@example.com",
       "role": "Employee"
+    },
+    {
+      "id": 1954,
+      "name": "New User",
+      "email": "new.user@example.com",
+      "role": "employee"
     }
   ],
   "attendance": [],
@@ -39,14 +45,14 @@
   "salaries": [],
   "users": [
     {
-      "id": "1",
+      "id": 1,
       "email": "admin@example.com",
       "password": "password",
       "name": "Admin",
       "role": "admin"
     },
     {
-      "id": "2",
+      "id": 2,
       "email": "employee@example.com",
       "password": "password",
       "name": "Employee One",
@@ -59,7 +65,7 @@
       "password": "Ayush@123",
       "role": "employee",
       "id": "zehKmu12MKM",
-      "employeeId": "1731"
+      "employeeId": 1731
     },
     {
       "id": null,
@@ -74,7 +80,7 @@
       "email": "test.emp@example.com",
       "password": "test123",
       "role": "employee",
-      "employeeId": "8673"
+      "employeeId": 8673
     },
     {
       "id": null,
@@ -82,7 +88,15 @@
       "email": "test.emp2@example.com",
       "password": "test123",
       "role": "employee",
-      "employeeId": "2711"
+      "employeeId": 2711
+    },
+    {
+      "id": 3,
+      "name": "New User",
+      "email": "new.user@example.com",
+      "password": "pwd123",
+      "role": "employee",
+      "employeeId": 1954
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

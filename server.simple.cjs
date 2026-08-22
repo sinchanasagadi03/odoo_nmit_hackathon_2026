@@ -33,6 +33,15 @@ const server = http.createServer(async (req, res) => {
 
   try {
     const db = loadDb()
+    function nextId(arr) {
+      arr = arr || []
+      let max = 0
+      for (const it of arr) {
+        const n = parseInt(it && it.id)
+        if (!isNaN(n) && n > max) max = n
+      }
+      return max + 1
+    }
     // simple auth helper: expects header 'Authorization: Bearer user-<id>'
     function getUserFromReq() {
       const auth = (req.headers['authorization'] || '')
@@ -67,7 +76,7 @@ const server = http.createServer(async (req, res) => {
       if (!name || !email || !password) return sendJSON(res, 400, { error: 'Missing fields' })
       db.users = db.users || []
       if (db.users.find(u => u.email === email)) return sendJSON(res, 409, { error: 'User exists' })
-      const id = (db.users.reduce((max, u) => Math.max(max, u.id || 0), 0) + 1)
+      const id = nextId(db.users)
       const newUser = { id, name, email, password, role: role || 'employee' }
       // For employee role, generate a permanent 4-digit employeeId if not provided
       if ((role || 'employee') === 'employee') {
@@ -76,16 +85,16 @@ const server = http.createServer(async (req, res) => {
         // generate unique 4-digit id
         function gen4() { return String(Math.floor(1000 + Math.random() * 9000)) }
         let attempt = 0
-        let eid = employeeId || gen4()
+        let eid = employeeId ? String(employeeId) : gen4()
         while ((db.users.find(u => String(u.employeeId) === String(eid)) || db.employees.find(e => String(e.id) === String(eid))) && attempt < 100) {
           eid = gen4(); attempt++
         }
-        newUser.employeeId = eid
+        newUser.employeeId = Number(eid)
         // also create an employee record for this user
-        const empRec = { id: newUser.employeeId, name: newUser.name, email: newUser.email, role: newUser.role }
+        const empRec = { id: Number(newUser.employeeId), name: newUser.name, email: newUser.email, role: newUser.role }
         db.employees.push(empRec)
       } else {
-        if (employeeId) newUser.employeeId = employeeId
+        if (employeeId) newUser.employeeId = Number(employeeId)
       }
       db.users.push(newUser)
       saveDb(db)
@@ -137,7 +146,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && !id) {
         const body = await parseBody(req)
         db.employees = db.employees || []
-        const nid = (db.employees.reduce((max, e) => Math.max(max, e.id || 0), 0) + 1)
+        const nid = nextId(db.employees)
         const created = { id: nid, ...body }
         db.employees.push(created)
         saveDb(db)
@@ -167,7 +176,7 @@ const server = http.createServer(async (req, res) => {
         if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
         const body = await parseBody(req)
         db.attendance = db.attendance || []
-        const nid = (db.attendance.reduce((max, a) => Math.max(max, a.id || 0), 0) + 1)
+        const nid = nextId(db.attendance)
         const record = { id: nid, employeeId: body.employeeId, date: body.date || new Date().toISOString().split('T')[0], status: body.status || 'present', createdBy: authUser.id }
         // allow employee to create own or admin to create for anyone
         if (authUser.role !== 'admin' && String(authUser.employeeId) !== String(body.employeeId) && String(authUser.id) !== String(body.employeeId)) {
@@ -201,7 +210,7 @@ const server = http.createServer(async (req, res) => {
         if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
         const body = await parseBody(req)
         db.leaves = db.leaves || []
-        const nid = (db.leaves.reduce((max, l) => Math.max(max, l.id || 0), 0) + 1)
+        const nid = nextId(db.leaves)
         const rec = { id: nid, employeeId: body.employeeId, from: body.from, to: body.to, reason: body.reason || '', status: 'pending', createdBy: authUser.id, createdAt: new Date().toISOString() }
         if (authUser.role !== 'admin' && String(authUser.employeeId) !== String(body.employeeId) && String(authUser.id) !== String(body.employeeId)) return sendJSON(res, 403, { error: 'Forbidden' })
         db.leaves.push(rec)
@@ -243,7 +252,7 @@ const server = http.createServer(async (req, res) => {
         if (!authUser || authUser.role !== 'admin') return sendJSON(res, 403, { error: 'Forbidden' })
         const body = await parseBody(req)
         db.salaries = db.salaries || []
-        const nid = (db.salaries.reduce((max, s) => Math.max(max, s.id || 0), 0) + 1)
+        const nid = nextId(db.salaries)
         const rec = { id: nid, employeeId: body.employeeId, amount: body.amount, month: body.month, year: body.year, createdAt: new Date().toISOString() }
         db.salaries.push(rec)
         saveDb(db)
