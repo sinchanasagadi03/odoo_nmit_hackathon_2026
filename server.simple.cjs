@@ -33,6 +33,17 @@ const server = http.createServer(async (req, res) => {
 
   try {
     const db = loadDb()
+    // simple auth helper: expects header 'Authorization: Bearer user-<id>'
+    function getUserFromReq() {
+      const auth = (req.headers['authorization'] || '')
+      const parts = auth.split(' ')
+      if (parts.length < 2) return null
+      const token = parts[1]
+      const seg = token.split('-')
+      const uid = parseInt(seg[1])
+      return (db.users || []).find(u => u.id === uid) || null
+    }
+    const authUser = getUserFromReq()
 
     // Auth login
     if (req.method === 'POST' && url.pathname === '/auth/login') {
@@ -91,6 +102,122 @@ const server = http.createServer(async (req, res) => {
         const removed = db.employees.splice(idx, 1)[0]
         saveDb(db)
         return sendJSON(res, 200, removed)
+      }
+    }
+
+    // Attendance endpoints
+    if (parts[0] === 'attendance') {
+      // POST /attendance  { employeeId, date, status }
+      if (req.method === 'POST') {
+        if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
+        const body = await parseBody(req)
+        db.attendance = db.attendance || []
+        const nid = (db.attendance.reduce((max, a) => Math.max(max, a.id || 0), 0) + 1)
+        const record = { id: nid, employeeId: body.employeeId, date: body.date || new Date().toISOString().split('T')[0], status: body.status || 'present', createdBy: authUser.id }
+        // allow employee to create own or admin to create for anyone
+        if (authUser.role !== 'admin' && String(authUser.employeeId) !== String(body.employeeId) && String(authUser.id) !== String(body.employeeId)) {
+          return sendJSON(res, 403, { error: 'Forbidden' })
+        }
+        db.attendance.push(record)
+        saveDb(db)
+        return sendJSON(res, 201, record)
+      }
+
+      // GET /attendance or /attendance?employeeId=123
+      if (req.method === 'GET') {
+        db.attendance = db.attendance || []
+        const empQ = url.searchParams.get('employeeId')
+        if (empQ) {
+          // allow employee to see own or admin to see any
+          if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
+          if (authUser.role !== 'admin' && String(authUser.employeeId) !== String(empQ) && String(authUser.id) !== String(empQ)) return sendJSON(res, 403, { error: 'Forbidden' })
+          return sendJSON(res, 200, db.attendance.filter(a => String(a.employeeId) === String(empQ)))
+        }
+        // admin only full list
+        if (!authUser || authUser.role !== 'admin') return sendJSON(res, 403, { error: 'Forbidden' })
+        return sendJSON(res, 200, db.attendance)
+      }
+    }
+
+    // Leave requests
+    if (parts[0] === 'leaves') {
+      // POST /leaves { employeeId, from, to, reason }
+      if (req.method === 'POST') {
+        if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
+        const body = await parseBody(req)
+        db.leaves = db.leaves || []
+        const nid = (db.leaves.reduce((max, l) => Math.max(max, l.id || 0), 0) + 1)
+        const rec = { id: nid, employeeId: body.employeeId, from: body.from, to: body.to, reason: body.reason || '', status: 'pending', createdBy: authUser.id, createdAt: new Date().toISOString() }
+        if (authUser.role !== 'admin' && String(authUser.employeeId) !== String(body.employeeId) && String(authUser.id) !== String(body.employeeId)) return sendJSON(res, 403, { error: 'Forbidden' })
+        db.leaves.push(rec)
+        saveDb(db)
+        return sendJSON(res, 201, rec)
+      }
+
+      // GET /leaves or /leaves?employeeId=123
+      if (req.method === 'GET') {
+        db.leaves = db.leaves || []
+        const empQ = url.searchParams.get('employeeId')
+        if (empQ) {
+          if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
+          if (authUser.role !== 'admin' && String(authUser.employeeId) !== String(empQ) && String(authUser.id) !== String(empQ)) return sendJSON(res, 403, { error: 'Forbidden' })
+          return sendJSON(res, 200, db.leaves.filter(l => String(l.employeeId) === String(empQ)))
+        }
+        if (!authUser || authUser.role !== 'admin') return sendJSON(res, 403, { error: 'Forbidden' })
+        return sendJSON(res, 200, db.leaves)
+      }
+
+      // PATCH /leaves/:id to approve/deny (admin only)
+      const lid = parts[1]
+      if ((req.method === 'PATCH' || req.method === 'PUT') && lid) {
+        if (!authUser || authUser.role !== 'admin') return sendJSON(res, 403, { error: 'Forbidden' })
+        const body = await parseBody(req)
+        db.leaves = db.leaves || []
+        const idx = db.leaves.findIndex(l => String(l.id) === String(lid))
+        if (idx === -1) return sendJSON(res, 404, { error: 'Not found' })
+        db.leaves[idx] = { ...db.leaves[idx], ...body, reviewedBy: authUser.id, reviewedAt: new Date().toISOString() }
+        saveDb(db)
+        return sendJSON(res, 200, db.leaves[idx])
+      }
+    }
+
+    // Salaries endpoints
+    if (parts[0] === 'salaries') {
+      // POST /salaries { employeeId, amount, month, year } (admin only)
+      if (req.method === 'POST') {
+        if (!authUser || authUser.role !== 'admin') return sendJSON(res, 403, { error: 'Forbidden' })
+        const body = await parseBody(req)
+        db.salaries = db.salaries || []
+        const nid = (db.salaries.reduce((max, s) => Math.max(max, s.id || 0), 0) + 1)
+        const rec = { id: nid, employeeId: body.employeeId, amount: body.amount, month: body.month, year: body.year, createdAt: new Date().toISOString() }
+        db.salaries.push(rec)
+        saveDb(db)
+        return sendJSON(res, 201, rec)
+      }
+
+      // GET /salaries or /salaries?employeeId=123
+      if (req.method === 'GET') {
+        db.salaries = db.salaries || []
+        const empQ = url.searchParams.get('employeeId')
+        if (empQ) {
+          if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
+          if (authUser.role !== 'admin' && String(authUser.employeeId) !== String(empQ) && String(authUser.id) !== String(empQ)) return sendJSON(res, 403, { error: 'Forbidden' })
+          return sendJSON(res, 200, db.salaries.filter(s => String(s.employeeId) === String(empQ)))
+        }
+        if (!authUser || authUser.role !== 'admin') return sendJSON(res, 403, { error: 'Forbidden' })
+        return sendJSON(res, 200, db.salaries)
+      }
+
+      const sid = parts[1]
+      if ((req.method === 'PATCH' || req.method === 'PUT') && sid) {
+        if (!authUser || authUser.role !== 'admin') return sendJSON(res, 403, { error: 'Forbidden' })
+        const body = await parseBody(req)
+        db.salaries = db.salaries || []
+        const idx = db.salaries.findIndex(s => String(s.id) === String(sid))
+        if (idx === -1) return sendJSON(res, 404, { error: 'Not found' })
+        db.salaries[idx] = { ...db.salaries[idx], ...body }
+        saveDb(db)
+        return sendJSON(res, 200, db.salaries[idx])
       }
     }
 
