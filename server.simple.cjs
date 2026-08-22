@@ -106,6 +106,12 @@ const server = http.createServer(async (req, res) => {
         }
         const assignedAdmin = findAdmin()
         if (assignedAdmin) newUser.assignedAdmin = assignedAdmin.id
+        // create notification for assigned admin
+        if (newUser.assignedAdmin) {
+          db.notifications = db.notifications || []
+          const nid = nextId(db.notifications)
+          db.notifications.push({ id: nid, adminId: newUser.assignedAdmin, employeeId: newUser.employeeId, message: `New employee ${newUser.name} assigned to you`, read: false, createdAt: newUser.createdAt })
+        }
         // also create an employee record for this user
         const empRec = { id: Number(newUser.employeeId), name: newUser.name, email: newUser.email, role: newUser.role, country: country || '', city: city || '', location: location || '', assignedAdmin: newUser.assignedAdmin || null, createdAt: newUser.createdAt }
         db.employees.push(empRec)
@@ -182,6 +188,57 @@ const server = http.createServer(async (req, res) => {
         const removed = db.employees.splice(idx, 1)[0]
         saveDb(db)
         return sendJSON(res, 200, removed)
+      }
+    }
+
+    // Users collection (basic)
+    if (parts[0] === 'users') {
+      const uid = parts[1]
+      if (req.method === 'GET' && !uid) {
+        // optional ?role=admin
+        const roleQ = url.searchParams.get('role')
+        const out = roleQ ? (db.users || []).filter(u => u.role === roleQ) : (db.users || [])
+        // strip passwords
+        return sendJSON(res, 200, out.map(u => { const { password, ...rest } = u; return rest }))
+      }
+      if (req.method === 'GET' && uid) {
+        const user = (db.users || []).find(u => String(u.id) === String(uid))
+        if (!user) return sendJSON(res, 404, { error: 'Not found' })
+        const { password, ...rest } = user
+        return sendJSON(res, 200, rest)
+      }
+      if ((req.method === 'PATCH' || req.method === 'PUT') && uid) {
+        if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
+        // only allow updating own profile or admin privileges
+        if (String(authUser.id) !== String(uid) && authUser.role !== 'admin') return sendJSON(res, 403, { error: 'Forbidden' })
+        const body = await parseBody(req)
+        db.users = db.users || []
+        const idx = db.users.findIndex(u => String(u.id) === String(uid))
+        if (idx === -1) return sendJSON(res, 404, { error: 'Not found' })
+        db.users[idx] = { ...db.users[idx], ...body }
+        saveDb(db)
+        const { password, ...rest } = db.users[idx]
+        return sendJSON(res, 200, rest)
+      }
+    }
+
+    // Notifications
+    if (parts[0] === 'notifications') {
+      const nid = parts[1]
+      if (req.method === 'GET') {
+        db.notifications = db.notifications || []
+        const adminQ = url.searchParams.get('adminId')
+        if (adminQ) return sendJSON(res, 200, db.notifications.filter(n => String(n.adminId) === String(adminQ)))
+        return sendJSON(res, 200, db.notifications)
+      }
+      if ((req.method === 'PATCH' || req.method === 'PUT') && nid) {
+        if (!authUser) return sendJSON(res, 401, { error: 'Unauthorized' })
+        db.notifications = db.notifications || []
+        const idx = db.notifications.findIndex(n => String(n.id) === String(nid))
+        if (idx === -1) return sendJSON(res, 404, { error: 'Not found' })
+        db.notifications[idx] = { ...db.notifications[idx], ...await parseBody(req) }
+        saveDb(db)
+        return sendJSON(res, 200, db.notifications[idx])
       }
     }
 

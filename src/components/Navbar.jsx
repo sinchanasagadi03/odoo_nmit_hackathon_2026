@@ -1,9 +1,20 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import api from '../services/api'
 
 export default function Navbar() {
   const navigate = useNavigate()
   const userJson = localStorage.getItem('user')
   const user = userJson ? JSON.parse(userJson) : null
+  const [notifCount, setNotifCount] = useState(0)
+
+  useEffect(()=>{
+    let mounted = true
+    if (user && user.role === 'admin') {
+      api.listNotifications(user.id).then(data=>{ if(mounted) setNotifCount((data||[]).filter(n=>!n.read).length) }).catch(()=>{})
+    }
+    return ()=> mounted=false
+  }, [user])
 
   function handleLogout() {
     localStorage.removeItem('token')
@@ -23,8 +34,10 @@ export default function Navbar() {
         {user ? (
           <>
             <span className="nav-user">{user.name} ({user.role})</span>
+            {user.role === 'admin' && <Link to="/admin/notifications">🔔{notifCount>0 && <strong style={{marginLeft:6}}>{notifCount}</strong>}</Link>}
             <Link to="/dashboard">Dashboard</Link>
             {user.role === 'admin' && <Link to="/employees">Employees</Link>}
+            {user.role === 'admin' && <Link to="/admin/settings">Settings</Link>}
             {user.role === 'employee' && user.employeeId && (
               <Link to={`/employees/${user.employeeId}`}>My Profile</Link>
             )}

@@ -35,6 +35,13 @@ export function authRegister(payload) {
 export function authForgot(email) { return request('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }) }
 export function authReset(email, token, password) { return request('/auth/reset', { method: 'POST', body: JSON.stringify({ email, token, password }) }) }
 
+export function getUser(id) { return request(`/users/${id}`) }
+export function listUsers(role) { const q = role ? `?role=${role}` : ''; return request(`/users${q}`) }
+export function updateUser(id, payload) { return request(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }) }
+
+export function listNotifications(adminId) { const q = adminId ? `?adminId=${adminId}` : ''; return request(`/notifications${q}`) }
+export function updateNotification(id, payload) { return request(`/notifications/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }) }
+
 export function createEmployee(payload) {
   return request('/employees', { method: 'POST', body: JSON.stringify(payload) })
 }

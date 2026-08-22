@@ -11,6 +11,8 @@ import EmployeeDetail from './pages/employees/EmployeeDetail'
 import Attendance from './pages/Attendance'
 import Leave from './pages/Leave'
 import Salary from './pages/Salary'
+import AdminSettings from './pages/admin/Settings'
+import NotificationsPage from './pages/admin/Notifications'
 
 function App() {
   return (
@@ -38,6 +40,8 @@ function App() {
         <Route path="/attendance" element={<ProtectedRoute><Attendance /></ProtectedRoute>} />
         <Route path="/leave" element={<ProtectedRoute><Leave /></ProtectedRoute>} />
         <Route path="/salary" element={<ProtectedRoute roles={["admin"]}><Salary /></ProtectedRoute>} />
+        <Route path="/admin/settings" element={<ProtectedRoute roles={["admin"]}><AdminSettings /></ProtectedRoute>} />
+        <Route path="/admin/notifications" element={<ProtectedRoute roles={["admin"]}><NotificationsPage /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   )
