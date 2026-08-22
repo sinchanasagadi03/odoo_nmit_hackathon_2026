@@ -78,9 +78,16 @@ export default function EmployeeList() {
         <NewEmployeeForm onCreate={e => setEmployees(prev => [e, ...prev])} />
       )}
       <ul>
-        {employees.map(e => (
+        {employees
+          .filter(e => {
+            // if admin, show only employees assigned to this admin
+            if (user && user.role === 'admin') return String(e.assignedAdmin) === String(user.id)
+            return true
+          })
+          .map(e => (
           <li key={e.id}>
-            <Link to={`/employees/${e.id}`}>{e.name} — {e.role} — ID: {Number(e.employeeId)}</Link>
+            <Link to={`/employees/${e.id}`}>{e.name} — {e.role} — ID: {Number(e.employeeId)} {e.country && <>— {e.city}, {e.country}</>}</Link>
+            {user && user.role === 'admin' && e.createdAt && ( (Date.now() - new Date(e.createdAt).getTime()) < 1000*60*60*24) && <span className="badge new">New</span>}
           </li>
         ))}
       </ul>

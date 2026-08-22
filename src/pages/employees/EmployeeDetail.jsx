@@ -69,11 +69,14 @@ export default function EmployeeDetail() {
   return (
     <div className="page employee-detail-page">
       <h2>{employee.name} {isSelf && <small>(You)</small>}</h2>
+      <p>Employee ID: {Number(employee.id)}</p>
       {!editMode ? (
         <>
           <p>Role: {employee.role}</p>
           <p>Email: {employee.email}</p>
           <p>Department: {employee.department}</p>
+          <p>Location: {employee.location || ''} {employee.city ? (', ' + employee.city) : ''} {employee.country ? (', ' + employee.country) : ''}</p>
+          <p>Assigned Admin: {employee.assignedAdmin ? employee.assignedAdmin : '—'}</p>
           {isAdmin && (
             <div className="admin-actions">
               <button onClick={() => setEditMode(true)}>Edit employee</button>

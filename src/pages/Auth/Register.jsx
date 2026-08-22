@@ -8,6 +8,9 @@ export default function Register() {
   const [password, setPassword] = useState('')
   const [role, setRole] = useState('employee')
   const [adminCode, setAdminCode] = useState('')
+  const [country, setCountry] = useState('')
+  const [city, setCity] = useState('')
+  const [location, setLocation] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const navigate = useNavigate()
@@ -24,7 +27,7 @@ export default function Register() {
         setLoading(false)
         return
       }
-      const res = await api.authRegister({ name, email, password, role })
+      const res = await api.authRegister({ name, email, password, role, country, city, location })
       const { user, token } = res
       localStorage.setItem('user', JSON.stringify(user))
       localStorage.setItem('token', token)
@@ -64,6 +67,22 @@ export default function Register() {
             Admin Code
             <input value={adminCode} onChange={e => setAdminCode(e.target.value)} />
           </label>
+        )}
+        {role === 'employee' && (
+          <>
+            <label>
+              Country
+              <input value={country} onChange={e => setCountry(e.target.value)} />
+            </label>
+            <label>
+              City
+              <input value={city} onChange={e => setCity(e.target.value)} />
+            </label>
+            <label>
+              Location (neighbourhood)
+              <input value={location} onChange={e => setLocation(e.target.value)} />
+            </label>
+          </>
         )}
         <button type="submit" disabled={loading}>{loading ? 'Creating…' : 'Create account'}</button>
         {error && <div className="form-error">{error}</div>}

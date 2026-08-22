@@ -72,12 +72,12 @@ const server = http.createServer(async (req, res) => {
     // Auth register
     if (req.method === 'POST' && url.pathname === '/auth/register') {
       const body = await parseBody(req)
-      const { name, email, password, role, employeeId } = body
+      const { name, email, password, role, employeeId, country, city, location } = body
       if (!name || !email || !password) return sendJSON(res, 400, { error: 'Missing fields' })
       db.users = db.users || []
       if (db.users.find(u => u.email === email)) return sendJSON(res, 409, { error: 'User exists' })
       const id = nextId(db.users)
-      const newUser = { id, name, email, password, role: role || 'employee' }
+      const newUser = { id, name, email, password, role: role || 'employee', createdAt: new Date().toISOString() }
       // For employee role, generate a permanent 4-digit employeeId if not provided
       if ((role || 'employee') === 'employee') {
         db.employees = db.employees || []
@@ -90,8 +90,24 @@ const server = http.createServer(async (req, res) => {
           eid = gen4(); attempt++
         }
         newUser.employeeId = Number(eid)
+        // find admin by matching location: exact (country+city+location) -> city -> country -> fallback
+        const admins = (db.users || []).filter(u => u.role === 'admin')
+        function findAdmin() {
+          if (!admins || admins.length === 0) return null
+          // exact match if admin has assignedCountry/assignedCity/assignedLocation
+          for (const a of admins) {
+            if (a.assignedCountry && a.assignedCity && a.assignedLocation && String(a.assignedCountry) === String(country) && String(a.assignedCity) === String(city) && String(a.assignedLocation) === String(location)) return a
+          }
+          // match by city
+          for (const a of admins) if (a.assignedCity && String(a.assignedCity) === String(city)) return a
+          // match by country
+          for (const a of admins) if (a.assignedCountry && String(a.assignedCountry) === String(country)) return a
+          return admins[0]
+        }
+        const assignedAdmin = findAdmin()
+        if (assignedAdmin) newUser.assignedAdmin = assignedAdmin.id
         // also create an employee record for this user
-        const empRec = { id: Number(newUser.employeeId), name: newUser.name, email: newUser.email, role: newUser.role }
+        const empRec = { id: Number(newUser.employeeId), name: newUser.name, email: newUser.email, role: newUser.role, country: country || '', city: city || '', location: location || '', assignedAdmin: newUser.assignedAdmin || null, createdAt: newUser.createdAt }
         db.employees.push(empRec)
       } else {
         if (employeeId) newUser.employeeId = Number(employeeId)
