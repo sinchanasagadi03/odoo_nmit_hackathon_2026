@@ -28,6 +28,9 @@ export function authRegister(payload) {
   return request('/auth/register', { method: 'POST', body: JSON.stringify(payload) })
 }
 
+export function authForgot(email) { return request('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }) }
+export function authReset(email, token, password) { return request('/auth/reset', { method: 'POST', body: JSON.stringify({ email, token, password }) }) }
+
 export function createEmployee(payload) {
   return request('/employees', { method: 'POST', body: JSON.stringify(payload) })
 }

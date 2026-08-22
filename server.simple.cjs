@@ -70,6 +70,39 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 201, { user: newUser, token: `user-${newUser.id}` })
     }
 
+    // Auth forgot password - generate reset token and return it (mock)
+    if (req.method === 'POST' && url.pathname === '/auth/forgot') {
+      const body = await parseBody(req)
+      const { email } = body
+      if (!email) return sendJSON(res, 400, { error: 'Email required' })
+      const user = (db.users || []).find(u => u.email === email)
+      if (!user) return sendJSON(res, 404, { error: 'User not found' })
+      db.resetTokens = db.resetTokens || []
+      const token = `reset-${user.id}-${Date.now()}`
+      const expiresAt = Date.now() + 1000 * 60 * 60 // 1 hour
+      db.resetTokens.push({ token, userId: user.id, expiresAt })
+      saveDb(db)
+      // In real app we'd email the token; here we return it so frontend can proceed in dev
+      return sendJSON(res, 200, { message: 'Reset token generated', token })
+    }
+
+    // Auth reset password
+    if (req.method === 'POST' && url.pathname === '/auth/reset') {
+      const body = await parseBody(req)
+      const { email, token, password } = body
+      if (!email || !token || !password) return sendJSON(res, 400, { error: 'Missing fields' })
+      db.resetTokens = db.resetTokens || []
+      const rec = db.resetTokens.find(r => r.token === token)
+      if (!rec || rec.expiresAt < Date.now()) return sendJSON(res, 400, { error: 'Invalid or expired token' })
+      const user = (db.users || []).find(u => u.id === rec.userId && u.email === email)
+      if (!user) return sendJSON(res, 404, { error: 'User not found' })
+      user.password = password
+      // remove used token
+      db.resetTokens = db.resetTokens.filter(r => r.token !== token)
+      saveDb(db)
+      return sendJSON(res, 200, { message: 'Password updated' })
+    }
+
     // Employees collection
     if (parts[0] === 'employees') {
       const id = parts[1]
