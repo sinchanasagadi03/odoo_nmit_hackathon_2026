@@ -4,6 +4,8 @@
 	--muted: #94a3b8;
 	--accent: #7c3aed;
 	--accent-2: #06b6d4;
+	--bright-1: #ff7a18;
+	--bright-2: #ffd54d;
 	--glass: rgba(255,255,255,0.04);
 	--success: #10b981;
 	--danger: #ef4444;
@@ -33,6 +35,24 @@ body{
 .page{max-width:var(--max-width);margin:18px auto;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:22px;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
 
 h2{margin:0 0 12px 0;font-weight:700}
+
+/* Bright theme for auth pages */
+.login-page, .register-page{
+	background: linear-gradient(135deg, rgba(255,122,24,0.06), rgba(255,213,77,0.04));
+}
+.login-page h2, .register-page h2{ color: var(--bright-1); }
+.login-page input:focus, .register-page input:focus,
+.login-page select:focus, .register-page select:focus{
+	outline: none;
+	box-shadow: 0 8px 24px rgba(255,122,24,0.08);
+	border-color: rgba(255,122,24,0.9);
+}
+.login-page button, .register-page button{
+	background: linear-gradient(90deg, var(--bright-1), var(--bright-2));
+	color: #08101a;
+	font-weight:700;
+	box-shadow: 0 10px 30px rgba(255,122,24,0.14);
+}
 
 /* Forms */
 form{display:flex;flex-direction:column;gap:10px}
