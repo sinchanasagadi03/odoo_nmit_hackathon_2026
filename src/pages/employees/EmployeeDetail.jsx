@@ -1,9 +1,16 @@
-import { useParams } from 'react-router-dom'
+import { useParams, Navigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
 
 export default function EmployeeDetail() {
   const { id } = useParams()
+  const userJson = localStorage.getItem('user')
+  if (!userJson) return <Navigate to="/login" replace />
+  const user = JSON.parse(userJson)
+  const isAdmin = user.role === 'admin'
+  const isSelf = user.role === 'employee' && String(user.employeeId) === String(id)
+  if (!isAdmin && !isSelf) return <Navigate to="/dashboard" replace />
+
   const [employee, setEmployee] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -23,10 +30,16 @@ export default function EmployeeDetail() {
 
   return (
     <div className="page employee-detail-page">
-      <h2>{employee.name}</h2>
+      <h2>{employee.name} {isSelf && <small>(You)</small>}</n+      </h2>
       <p>Role: {employee.role}</p>
       <p>Email: {employee.email}</p>
       <p>Department: {employee.department}</p>
+      {isAdmin && (
+        <div className="admin-actions">
+          <button>Edit employee</button>
+          <button>Delete employee</button>
+        </div>
+      )}
     </div>
   )
 }

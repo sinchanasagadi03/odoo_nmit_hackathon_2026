@@ -33,7 +33,7 @@ function App() {
         />
         <Route
           path="/employees/:id"
-          element={<ProtectedRoute roles={["admin"]}><EmployeeDetail /></ProtectedRoute>}
+          element={<ProtectedRoute><EmployeeDetail /></ProtectedRoute>}
         />
         <Route path="/attendance" element={<ProtectedRoute><Attendance /></ProtectedRoute>} />
         <Route path="/leave" element={<ProtectedRoute><Leave /></ProtectedRoute>} />
