@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "serve:api": "node server.js",
+    "serve:api": "node server.cjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
