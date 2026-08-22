@@ -1,0 +1,39 @@
+import { Link, useNavigate } from 'react-router-dom'
+
+export default function Navbar() {
+  const navigate = useNavigate()
+  const userJson = localStorage.getItem('user')
+  const user = userJson ? JSON.parse(userJson) : null
+
+  function handleLogout() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    navigate('/login')
+  }
+
+  return (
+    <nav className="app-navbar">
+      <div className="nav-left">
+        <Link to="/dashboard">HRMS</Link>
+      </div>
+      <div className="nav-right">
+        {user ? (
+          <>
+            <span className="nav-user">{user.name} ({user.role})</span>
+            <Link to="/dashboard">Dashboard</Link>
+            {user.role === 'admin' && <Link to="/employees">Employees</Link>}
+            <Link to="/attendance">Attendance</Link>
+            <Link to="/leave">Leave</Link>
+            {user.role === 'admin' && <Link to="/salary">Salary</Link>}
+            <button onClick={handleLogout}>Logout</button>
+          </>
+        ) : (
+          <>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
+          </>
+        )}
+      </div>
+    </nav>
+  )
+}
