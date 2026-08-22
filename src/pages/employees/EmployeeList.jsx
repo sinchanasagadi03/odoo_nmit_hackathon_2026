@@ -2,7 +2,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
 import Modal from '../../components/Modal'
-import { useState } from 'react'
 
 function NewEmployeeForm({ onCreate }) {
   const [name, setName] = useState('')
@@ -29,7 +28,8 @@ function NewEmployeeForm({ onCreate }) {
   }
 
   return (
-    <form onSubmit={submit} className="new-employee-form">
+    <>
+      <form onSubmit={submit} className="new-employee-form">
       <h3>Add employee</h3>
       <input placeholder="Name" value={name} onChange={e => setName(e.target.value)} />
       <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
@@ -40,7 +40,11 @@ function NewEmployeeForm({ onCreate }) {
         <option>HR</option>
       </select>
       <button type="submit">Create</button>
-    </form>
+      </form>
+      <Modal open={errOpen} title="Error" onConfirm={() => setErrOpen(false)} confirmText="Close">
+        {errMsg}
+      </Modal>
+    </>
   )
 }
 
@@ -76,13 +80,11 @@ export default function EmployeeList() {
       <ul>
         {employees.map(e => (
           <li key={e.id}>
-            <Link to={`/employees/${e.id}`}>{e.name} — {e.role}</Link>
+            <Link to={`/employees/${e.id}`}>{e.name} — {e.role} — ID: {Number(e.employeeId)}</Link>
           </li>
         ))}
       </ul>
-      <Modal open={errOpen} title="Error" onConfirm={() => setErrOpen(false)} confirmText="Close">
-        {errMsg}
-      </Modal>
+      
     </div>
   )
 }
