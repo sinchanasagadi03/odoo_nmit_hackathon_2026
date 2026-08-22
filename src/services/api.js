@@ -1,8 +1,11 @@
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
 async function request(path, options = {}) {
+  const token = localStorage.getItem('token')
+  const headers = { 'Content-Type': 'application/json' }
+  if (token) headers['Authorization'] = `Bearer ${token}`
   const res = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     ...options,
   })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
@@ -36,5 +39,19 @@ export function updateEmployee(id, payload) {
 export function deleteEmployee(id) {
   return request(`/employees/${id}`, { method: 'DELETE' })
 }
+
+// Attendance
+export function createAttendance(payload) { return request('/attendance', { method: 'POST', body: JSON.stringify(payload) }) }
+export function listAttendance(employeeId) { const q = employeeId ? `?employeeId=${employeeId}` : ''; return request(`/attendance${q}`) }
+
+// Leaves
+export function createLeave(payload) { return request('/leaves', { method: 'POST', body: JSON.stringify(payload) }) }
+export function listLeaves(employeeId) { const q = employeeId ? `?employeeId=${employeeId}` : ''; return request(`/leaves${q}`) }
+export function updateLeave(id, payload) { return request(`/leaves/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }) }
+
+// Salaries
+export function createSalary(payload) { return request('/salaries', { method: 'POST', body: JSON.stringify(payload) }) }
+export function listSalaries(employeeId) { const q = employeeId ? `?employeeId=${employeeId}` : ''; return request(`/salaries${q}`) }
+export function updateSalary(id, payload) { return request(`/salaries/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }) }
 
 export default { listEmployees, getEmployee, authLogin, authRegister, createEmployee, updateEmployee, deleteEmployee }
