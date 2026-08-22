@@ -72,6 +72,10 @@ h2{margin:0 0 12px 0;font-weight:700}
 .card .card-value{font-size:20px;font-weight:700;color:var(--bright-1)}
 .card .small-list{font-size:12px;color:var(--muted)}
 
+.card-error{color:var(--danger);font-size:12px;margin-top:8px}
+.card button{background:linear-gradient(90deg,var(--bright-1),var(--bright-2));color:#08101a;border:none;padding:6px 8px;border-radius:8px;font-weight:700}
+.card input{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px;border-radius:6px;color:inherit}
+
 /* Forms */
 form{display:flex;flex-direction:column;gap:10px}
 label{font-size:13px;color:var(--muted);display:flex;flex-direction:column}
