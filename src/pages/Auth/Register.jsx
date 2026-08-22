@@ -12,7 +12,7 @@ export default function Register() {
   const [error, setError] = useState(null)
   const navigate = useNavigate()
 
-  const ADMIN_CODE = import.meta.env.VITE_ADMIN_CODE || 'admin123'
+  const ADMIN_CODE = import.meta.env.VITE_ADMIN_CODE || '20260822'
 
   async function handleSubmit(e) {
     e.preventDefault()
