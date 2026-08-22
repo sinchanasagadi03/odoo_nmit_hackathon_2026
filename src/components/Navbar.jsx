@@ -7,11 +7,35 @@ export default function Navbar() {
   const userJson = localStorage.getItem('user')
   const user = userJson ? JSON.parse(userJson) : null
   const [notifCount, setNotifCount] = useState(0)
+  const [toastMsg, setToastMsg] = useState('')
 
   useEffect(()=>{
     let mounted = true
     if (user && user.role === 'admin') {
-      api.listNotifications(user.id).then(data=>{ if(mounted) setNotifCount((data||[]).filter(n=>!n.read).length) }).catch(()=>{})
+      async function load() {
+        try {
+          const data = await api.listNotifications(user.id)
+          if (!mounted) return
+          const unread = (data||[]).filter(n=>!n.read)
+          setNotifCount(unread.length)
+          // show toast for latest unread if not shown before
+          if (unread.length) {
+            const lastId = Math.max(...unread.map(n=>Number(n.id)))
+            const prev = Number(localStorage.getItem('lastNotifiedId') || 0)
+            if (lastId > prev) {
+              const latest = unread.find(n=>Number(n.id)===lastId)
+              if (latest) {
+                setToastMsg(latest.message)
+                localStorage.setItem('lastNotifiedId', String(lastId))
+                setTimeout(()=>setToastMsg(''), 5000)
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      load()
+      const iv = setInterval(load, 15000)
+      return ()=>{ mounted=false; clearInterval(iv) }
     }
     return ()=> mounted=false
   }, [user])
@@ -38,6 +62,7 @@ export default function Navbar() {
             <Link to="/dashboard">Dashboard</Link>
             {user.role === 'admin' && <Link to="/employees">Employees</Link>}
             {user.role === 'admin' && <Link to="/admin/settings">Settings</Link>}
+            {toastMsg && <div className="toast-success" style={{marginLeft:12}}>{toastMsg}</div>}
             {user.role === 'employee' && user.employeeId && (
               <Link to={`/employees/${user.employeeId}`}>My Profile</Link>
             )}

@@ -65,6 +65,19 @@ export default function EmployeeList() {
     return () => (mounted = false)
   }, [])
 
+  // fetch admin map for display
+  const [adminMap, setAdminMap] = useState({})
+  useEffect(()=>{
+    let mounted = true
+    api.listUsers('admin').then(list=>{
+      if (!mounted) return
+      const m = {}
+      ;(list||[]).forEach(a=>{ m[a.id]=a.name })
+      setAdminMap(m)
+    }).catch(()=>{})
+    return ()=> mounted=false
+  }, [])
+
   if (loading) return <div className="page">Loading employees...</div>
   if (error) return <div className="page">Error: {error}</div>
 
@@ -87,6 +100,7 @@ export default function EmployeeList() {
           .map(e => (
           <li key={e.id}>
             <Link to={`/employees/${e.id}`}>{e.name} — {e.role} — ID: {Number(e.employeeId)} {e.country && <>— {e.city}, {e.country}</>}</Link>
+            <div style={{fontSize:12,color:'#666'}}>Assigned admin: {e.assignedAdmin ? (adminMap[e.assignedAdmin] || e.assignedAdmin) : '—'}</div>
             {user && user.role === 'admin' && e.createdAt && ( (Date.now() - new Date(e.createdAt).getTime()) < 1000*60*60*24) && <span className="badge new">New</span>}
           </li>
         ))}

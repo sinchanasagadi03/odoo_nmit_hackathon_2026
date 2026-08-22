@@ -15,6 +15,7 @@ export default function EmployeeDetail() {
   const [employee, setEmployee] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [assignedAdminName, setAssignedAdminName] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -24,6 +25,21 @@ export default function EmployeeDetail() {
       .finally(() => setLoading(false))
     return () => (mounted = false)
   }, [id])
+
+  useEffect(()=>{
+    let mounted = true
+    async function loadAdmin() {
+      if (!employee || !employee.assignedAdmin) return
+      try {
+        const adm = await api.getUser(employee.assignedAdmin)
+        if (mounted) setAssignedAdminName(adm.name || String(employee.assignedAdmin))
+      } catch (e) {
+        if (mounted) setAssignedAdminName(String(employee.assignedAdmin))
+      }
+    }
+    loadAdmin()
+    return ()=> mounted=false
+  }, [employee])
 
   if (loading) return <div className="page">Loading...</div>
   if (error) return <div className="page">Error: {error}</div>
@@ -76,7 +92,7 @@ export default function EmployeeDetail() {
           <p>Email: {employee.email}</p>
           <p>Department: {employee.department}</p>
           <p>Location: {employee.location || ''} {employee.city ? (', ' + employee.city) : ''} {employee.country ? (', ' + employee.country) : ''}</p>
-          <p>Assigned Admin: {employee.assignedAdmin ? employee.assignedAdmin : '—'}</p>
+          <p>Assigned Admin: {employee.assignedAdmin ? assignedAdminName || employee.assignedAdmin : '—'}</p>
           {isAdmin && (
             <div className="admin-actions">
               <button onClick={() => setEditMode(true)}>Edit employee</button>
